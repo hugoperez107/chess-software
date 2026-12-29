@@ -1,4 +1,33 @@
 package software.ulpgc.chess.architecture.operations;
 
-public class CreateGameOperation {
+import software.ulpgc.chess.architecture.Operation;
+import software.ulpgc.chess.architecture.model.Position;
+import software.ulpgc.chess.architecture.ports.GameStore;
+
+import java.util.UUID;
+
+public class CreateGameOperation implements Operation {
+    private final GameStore store;
+
+    public CreateGameOperation(GameStore store) {
+        this.store = store;
+    }
+
+    @Override
+    public Output execute(Input input) {
+        String id = UUID.randomUUID().toString();
+        String initialJson = "{\"fen\":\"" + Position.starting().toFen() + "\",\"moves\":[]}";
+        store.save(id, initialJson);
+        return new Output() {
+            @Override
+            public int status() {
+                return 200;
+            }
+
+            @Override
+            public byte[] result() {
+                return id.getBytes();
+            }
+        };
+    }
 }
