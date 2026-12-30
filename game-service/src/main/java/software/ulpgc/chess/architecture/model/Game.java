@@ -24,7 +24,7 @@ public class Game implements Iterable<Position> {
     }
 
     public Game add(Move move) throws MoveException {
-        return add(move, null);
+        return add(move, move.promotion());
     }
 
     public Game add(Move move, String promotion) throws MoveException {

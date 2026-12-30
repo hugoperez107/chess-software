@@ -70,7 +70,7 @@ public class CheckDetector {
         counts.put(initialKey, 1);
 
         for (Move move : game.moves()) {
-            current = current.apply(move, null);
+            current = current.apply(move, move.promotion());
             String key = positionKey(current.toFen());
             int count = counts.merge(key, 1, Integer::sum);
             if (count >= 3) {

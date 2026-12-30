@@ -26,7 +26,8 @@ public class AddMoveOperation implements Operation {
     public Output execute(Input input) {
         String id = input.get("id");
         Game game = deserializer.deserialize(store.load(id));
-        Move move = new Move(fromIn(input), toIn(input));
+        String promotion = input.get("promotion");
+        Move move = new Move(fromIn(input), toIn(input), promotion);
         game.add(new MoveValidator(game.position()));
 
         try {

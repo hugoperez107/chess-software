@@ -22,7 +22,7 @@ public class JsonGameDeserializer implements GameDeserializer {
         List<Move> moves = dto.moves() == null
                 ? List.of()
                 : dto.moves().stream()
-                .map(m -> new Move(Square.at(m.from()), Square.at(m.to())))
+                .map(m -> new Move(Square.at(m.from()), Square.at(m.to()), m.promotion()))
                 .toList();
         return new Game(Position.fromFen(dto.fen()), moves);
     }

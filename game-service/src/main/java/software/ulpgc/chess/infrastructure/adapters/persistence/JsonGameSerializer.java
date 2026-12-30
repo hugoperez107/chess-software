@@ -14,11 +14,11 @@ public class JsonGameSerializer implements GameSerializer {
         int fullMove = (game.moves().size() / 2) + 1;
         String fen = game.position().toFen(fullMove);
         List<StoredMove> storedMoves = game.moves().stream()
-                .map(m -> new StoredMove(m.from().value(), m.to().value()))
+                .map(m -> new StoredMove(m.from().value(), m.to().value(), m.promotion()))
                 .toList();
         return gson.toJson(new GameDto(fen, storedMoves));
     }
 
     public record GameDto(String fen, List<StoredMove> moves) {}
-    public record StoredMove(String from, String to) {}
+    public record StoredMove(String from, String to, String promotion) {}
 }
