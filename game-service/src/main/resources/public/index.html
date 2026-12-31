@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess4U</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="app-header">
+    <img src="logo.png" alt="Chess4U logo" class="app-logo">
+    <h1 class="app-title">Chess4U</h1>
+</header>
+
+<div id="spectatorBadge" class="spectator-badge hidden" title="Spectators">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+        <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>
+    </svg>
+    <span id="spectatorCount">0</span>
+</div>
+
+<div class="app">
+    <div class="panel">
+        <div id="menuView">
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <strong>Create Room</strong>
+                <input id="playerName" placeholder="Your name">
+                <label style="display:flex; align-items:center; gap:8px; font-size:14px; cursor:pointer;">
+                    <input id="roomPrivateCheckbox" type="checkbox">
+                    Private room
+                </label>
+                <button onclick="createRoom()">Create Room</button>
+
+                <hr style="width:100%; border-color:#444;">
+
+                <strong>Join Room</strong>
+                <input id="joinPlayerName" placeholder="Your name">
+                <input id="roomIdInput" placeholder="Room ID">
+                <button onclick="joinRoom()">Join Room</button>
+
+                <hr style="width:100%; border-color:#444;">
+
+                <strong>Active Rooms</strong>
+                <div id="roomsList"></div>
+            </div>
+        </div>
+
+        <div id="waitingView" class="hidden">
+            <div id="waitingBox">
+                <div><strong>Looking for an opponent...</strong></div>
+                <div>Room ID:</div>
+                <div id="roomCodeDisplay"></div>
+                <button class="danger" onclick="leaveRoom()">Leave Room</button>
+            </div>
+        </div>
+
+        <div id="gameView" class="hidden">
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <div id="roomInfo"></div>
+                <div id="status"></div>
+                <button id="resignBtn" class="danger" onclick="resignGame()">Concede</button>
+                <button id="backToMenuBtn" class="hidden" onclick="exitToMenu()">Back to Menu</button>
+
+                <div id="chatBox">
+                    <strong>Chat</strong>
+                    <div id="chatMessages"></div>
+                    <form id="chatForm" onsubmit="sendChat(event)">
+                        <input id="chatInput" type="text" placeholder="Message..." maxlength="300" autocomplete="off">
+                        <button type="submit">Send</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="error"></div>
+    </div>
+
+    <div class="board-area">
+        <div id="opponentBar" class="player-bar hidden">
+            <div class="player-identity">
+                <div class="avatar"><svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg></div>
+                <span id="opponentName">Opponent</span>
+                <span id="opponentReaction" class="player-reaction"></span>
+            </div>
+            <div id="opponentTimer" class="timer">10:00</div>
+        </div>
+
+        <div class="board-wrapper">
+            <div id="rankCoords"></div>
+            <div id="board"></div>
+            <div id="fileCoords"></div>
+            <div id="spectatorReactionsLayer" class="spectator-reactions-layer"></div>
+        </div>
+
+        <div id="selfBar" class="player-bar hidden">
+            <div class="player-identity">
+                <div class="avatar"><svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg></div>
+                <span id="selfName">You</span>
+                <span id="selfReaction" class="player-reaction"></span>
+            </div>
+            <div id="selfTimer" class="timer">10:00</div>
+        </div>
+    </div>
+
+    <div class="mode-column">
+        <div id="modePanel">
+            <strong>Select Mode</strong>
+            <div class="mode-grid">
+                <button class="mode-btn" data-min="1" onclick="selectMode(1)">Bullet - 1 min</button>
+                <button class="mode-btn" data-min="3" onclick="selectMode(3)">Blitz - 3 min</button>
+                <button class="mode-btn active" data-min="10" onclick="selectMode(10)">Rapid I - 10 min</button>
+                <button class="mode-btn" data-min="30" onclick="selectMode(30)">Rapid II - 30 min</button>
+                <button class="mode-btn" data-min="60" onclick="selectMode(60)">Classic - 60 min</button>
+            </div>
+        </div>
+
+        <div id="reactionPanel" class="hidden">
+            <button type="button" class="reaction-btn" onclick="sendReaction('😂')" title="Laugh">😂</button>
+            <button type="button" class="reaction-btn" onclick="sendReaction('😭')" title="Cry">😭</button>
+            <button type="button" class="reaction-btn" onclick="sendReaction('💀')" title="Surprise">💀</button>
+            <button type="button" class="reaction-btn" onclick="sendReaction('👍')" title="Ok">👍</button>
+        </div>
+    </div>
+</div>
+
+<div id="joinNameModal" class="hidden">
+    <div id="joinNameBox">
+        <strong>Enter your name</strong>
+        <input id="modalJoinNameInput" type="text" placeholder="Your name" autocomplete="off">
+        <div class="modal-actions">
+            <button onclick="closeJoinModal()">Cancel</button>
+            <button onclick="confirmJoinFromModal()">Join</button>
+        </div>
+    </div>
+</div>
+
+<div id="promotionModal">
+    <div id="promotionBox">
+        <div>Choose a piece to promote</div>
+        <div class="promo-options">
+            <button onclick="choosePromotion('Q')" title="Queen">♕</button>
+            <button onclick="choosePromotion('R')" title="Rook">♖</button>
+            <button onclick="choosePromotion('B')" title="Bishop">♗</button>
+            <button onclick="choosePromotion('N')" title="Knight">♘</button>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="./js/adapters/app.js"></script>
+</body>
+</html>
